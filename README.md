@@ -80,13 +80,40 @@ map.ready.catch((error) => showMapFailure(error));
 
 ## Installation
 
-Add the package from npm:
+This is Relab's fork of [artembobkin/ImmersiveMapWeb](https://github.com/artembobkin/ImmersiveMapWeb). The `@artembobkin/immersive-map` package on npm is built from the original repository, so it does not include changes made in this fork. To use this fork, build the package from this repository and install the file that the build creates.
+
+The build generates the WebAssembly modules and the files in `dist`, which are not stored in git. For this reason, you cannot install the package straight from the GitHub URL.
+
+### 1. Install the build tools
+
+Build on macOS, Linux or WSL. The build scripts do not work in Windows PowerShell or Command Prompt.
+
+- Node.js 22 or later
+- Rust, installed with [rustup](https://rustup.rs), plus the WebAssembly target: `rustup target add wasm32-unknown-unknown`
+- `wasm-bindgen-cli` **0.2.130**, which must match the version pinned in `Cargo.toml`. Download it from its [releases page](https://github.com/wasm-bindgen/wasm-bindgen/releases/tag/0.2.130) or run `cargo install wasm-bindgen-cli --version 0.2.130`.
+- `wasm-opt` from [binaryen](https://github.com/WebAssembly/binaryen/releases)
+
+### 2. Build the package
 
 ```sh
-npm install @artembobkin/immersive-map
+git clone https://github.com/relabnz/ImmersiveMapWeb-relab.git
+cd ImmersiveMapWeb-relab
+npm ci
+npm run build:wasm                               # Rust to WebAssembly, plus shaders and assets from ImmersiveMapCore
+npm pack -w @artembobkin/immersive-map           # builds dist and writes artembobkin-immersive-map-<version>.tgz
 ```
 
-It ships ES modules with their type declarations, the WebAssembly modules and the assets. Your bundler copies them next to your app with no configuration: Vite and webpack 5 are checked.
+The first `build:wasm` run takes several minutes because it downloads the pinned ImmersiveMapCore and compiles it.
+
+### 3. Add it to your app
+
+Install the `.tgz` file that the previous step created:
+
+```sh
+npm install /path/to/ImmersiveMapWeb-relab/artembobkin-immersive-map-<version>.tgz
+```
+
+The package name is still `@artembobkin/immersive-map`, so the imports in the Quick Start work as written. The package ships ES modules with their type declarations, the WebAssembly modules and the assets. Vite and webpack 5 copy them into your app without extra configuration. This fork does not pick up changes from the original repository on its own. To bring them in, click **Sync fork** on GitHub or run `gh repo sync relabnz/ImmersiveMapWeb-relab`. Then repeat steps 2 and 3 to build and install a new `.tgz`.
 
 ## Requirements
 
